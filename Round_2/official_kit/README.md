@@ -1,0 +1,57 @@
+# Round 2 participant kit
+
+Everything you need to build and test a dealer bot locally.
+
+| Read | For |
+| --- | --- |
+| **[Problem statement](../../PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.md)** | the challenge, round dates, round format, submission format, scoring |
+| **[PARTICIPANTS.md](PARTICIPANTS.md)** | the technical guide: how sessions run, your bot's interface, data formats, rules |
+
+## Quick start
+
+You need Python 3.11 or later. Submissions run on Python 3.11.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate                       # Windows: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+
+cp r2/r2_participant.py myteam_round2.py        # start from the baseline bot (products A-E)
+python r2/r2_demo.py --bot myteam_round2.py    # check it, then run a full demo session
+```
+
+**Useful variations:**
+
+```bash
+python r2/r2_demo.py --bot myteam_round2.py --check-only             # pre-flight check only, a few seconds
+python r2/r2_demo.py --bot myteam_round2.py --seed 7 --start-row 600 # other RFQs and another stretch of prices
+python r2/r2_demo.py --bot myteam_round2.py --rfqs 100               # the RFQ load of later rounds
+python r2/r2_demo.py --help                                          # every option
+```
+
+The demo replays the same data every run, so a result on rows you tuned on is in-sample. See PARTICIPANTS.md §2 and §11 for testing your bot honestly.
+
+## Contents
+
+| Path | What it is |
+| --- | --- |
+| `r2/r2_participant.py` | Round 2 baseline bot and template; fill in the marked sections |
+| `r2/r2_demo.py` | development simulator for Round 2: pre-flight checks your bot, then runs a session against example opponents |
+| `r2/r2_exchange.py` | Round 2 demo exchange: replays `r2_data.csv`, settles with `r2_settlement_rules.csv` |
+| `r2/r2_data.csv`, `r2/r2_settlement_rules.csv` | Round 2 data release |
+| `kit/` | the simulator and replay exchange shared by the round folders |
+| `examples/dealer.py` | baseline opponent used by the simulator |
+| `rfq/sdk.py` | helpers you may import: `round_quote`, `round_lot` |
+| `rfq/` (everything else) | runner and local exchange used by the simulator; your bot doesn't import these |
+| `requirements.txt`, `environment.json` | the pinned packages and the submission contract (limits, allowed imports) |
+
+**Messages you may see:**
+
+| Message | Meaning |
+| --- | --- |
+| `✗` during pre-flight | your file breaks a rule or would be rejected; the line says what to fix |
+| `SLOW:` | a call took more than half its time limit |
+| `BOT STOPPED:` | your bot raised, exited, or took longer than 1 s; its traceback follows |
+| `SESSION PROBLEM:` | a connection or login problem, e.g. a wrong port or token, or the session already ended |
+
+Need a Python module that isn't in the environment? Ask the organisers (see the challenge document).
