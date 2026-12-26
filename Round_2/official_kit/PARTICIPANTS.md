@@ -12,7 +12,7 @@ Read sections 1–5 before writing any code. The rest is reference.
 1. [The game in one page](#1-the-game-in-one-page)
 2. [Setup and your first run](#2-setup-and-your-first-run)
 3. [The data you're given: `data.csv` and `settlement_rules.csv`](#3-the-data-youre-given)
-4. [Submission requirements](#4-submission-requirements)
+4. [Rules for your code](#4-rules-for-your-code)
 5. [How a session runs](#5-how-a-session-runs)
 6. [Your bot's interface](#6-your-bots-interface)
 7. [Data reference](#7-data-reference)
@@ -47,7 +47,7 @@ You run a **dealer**: a market maker that customers come to when they want to tr
 1. **`quote()`:** which customer requests to price, and at what price. Too wide and you lose the trade. Too tight and you win but earn nothing, or lose once the price moves.
 2. **`hedge()`:** what to trade on the exchange, and when, to manage the risk your customer trades create.
 
-**Before the competition** you get two files: a price history (`data.csv`) and the settlement rules (`settlement_rules.csv`). Use them **offline** to work out how the products move and relate, then build that knowledge into your bot.
+**Before each round** you get two files: a price history (`data.csv`) and the settlement rules (`settlement_rules.csv`). Use them **offline** to work out how the products move and relate, then build that knowledge into your bot.
 
 The runner handles everything else: networking, timing, reconnects, message formats. You write one plain Python class, with no network code.
 
@@ -55,7 +55,7 @@ The runner handles everything else: networking, timing, reconnects, message form
 
 ## 2. Setup and your first run
 
-You need Python 3.11 or later. Submissions are run on **3.11**, so don't rely on anything newer.
+You need Python 3.11 or later. The organisers run bots on **3.11**, so don't rely on anything newer.
 
 ```bash
 cd <the kit folder>                  # the folder containing README.md
@@ -80,7 +80,7 @@ The short examples in this guide use Round 1's two products (A, and B settling a
 ### Test your bot with `r2_demo.py`
 
 ```bash
-cp r2/r2_participant.py myteam_round2.py          # start from the template (see the naming rule in §4)
+cp r2/r2_participant.py myteam_round2.py          # start from the template 
 
 python r2/r2_demo.py --bot myteam_round2.py        # ~1 minute: your bot vs 2 example dealers, 12 intervals
 ```
@@ -116,7 +116,7 @@ The script does four things:
    - rejected items, by code
    - where the output files are
 
-   If everything looks healthy, it ends with `✓ Your bot connected, quoted, traded, and stayed up for the whole session.` Otherwise it lists what needs a look, e.g. no customer orders won, rejections, penalties, or fees larger than your PnL. If your bot stopped, it exits with an error.
+   If everything looks healthy, it ends with `✓ Your bot connected, quoted, traded, stayed up for the whole session, and made money.` Otherwise it lists what needs a look, e.g. no customer orders won, rejections, penalties, or fees larger than your PnL. If your bot stopped, it exits with an error.
 
 **⚠ The demo is the same every time.** It replays the same rows of `r2_data.csv`, with the same RFQs (for a given `--seed`) and the same opponents.
 - If you tuned your bot on `r2_data.csv`, a good demo result is **in-sample** and says little about the live rounds.
@@ -126,7 +126,7 @@ The script does four things:
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--bot FILE` | `r2/r2_participant.py` | your submission |
+| `--bot FILE` | `r2/r2_participant.py` | your bot |
 | `--params JSON` | `{}` | constructor arguments; the names must match your `Dealer.__init__`. For the template: `'{"base_edge": 0.08}'` |
 | `--opponents N` | 2 | example dealers to compete against (0–2). They quote a random markup of 0.03–0.20 per order and immediately flatten every position |
 | `--intervals N` | 12 | intervals before settlement (`--rounds` also works). The demo data has 120; after that, prices hold at the last row |
@@ -137,7 +137,7 @@ The script does four things:
 | `--products JSON` | `{}` | per-product settings for your own files, e.g. `'{"C": {"max_long": 10, "fee_per_unit": 0.02}}'` |
 | `--output DIR` | `run_demo/` in the kit folder | where `results.json`, `trades.csv` and `audit.sqlite` are written |
 | `--port` | 8765 | change it if 8765 is busy |
-| `--rfqs N` | 3 | customer RFQs per interval. Later rounds have many more; try e.g. `--rfqs 100` |
+| `--rfqs N` | 3 | customer RFQs per interval. Round 3 has 20, so try e.g. `--rfqs 20` |
 | `--check-only` | off | run only the pre-flight check |
 | `--skip-check` | off | skip the pre-flight check |
 
@@ -181,7 +181,7 @@ The local login IDs and tokens are `dealer_1`/`local-1`, `dealer_2`/`local-2` an
 
 For each round, the organiser gives you two files: `data_round_x.csv` and `settlement_rules_round_x.csv`. This guide calls them `data.csv` and `settlement_rules.csv`. The repository includes **demo versions**, `r2/r2_data.csv` and `r2/r2_settlement_rules.csv`, prepared by the organisers. You can build and test your analysis now, and `r2/r2_demo.py` runs your bot on exactly these files.
 
-**From Round 3 there is a third file, `rN_rfqs.csv`:** the customer RFQs of the same history, in step with `rN_data.csv` (its `interval_id` matches the data's `round` column). Every RFQ has a `customer_id` from a fixed roster that is the same in the history and in every session, so you can study how each customer's RFQs relate to later price moves. The demo replays these RFQs, 20 per interval.
+**Round 3 will add a third file, `r3_rfqs.csv`:** the customer RFQs of the same history, in step with `r3_data.csv` (its `interval_id` matches the data's `round` column). Every RFQ has a `customer_id` from a fixed roster that is the same in the history and in every session, so you can study how each customer's RFQs relate to later price moves. The demo replays these RFQs, 20 per interval.
 
 ```
 interval_id,order_id,customer_id,product_id,side,quantity
@@ -243,9 +243,9 @@ B,2*A
 - **Reserved names:** `CONSTANT` and `LAST_PRICE` can't be product names.
 - **File format:** the first line must be `product,settlement`, in any case. Blank lines are ignored, and files saved by Excel (with a BOM) are fine.
 - **Each product has at most one rule.** A rules file that breaks any of these is rejected with the reason, and, for problems on a particular row, its line number.
-- **Formulas use settlement prices, not trading prices:** in the demo, B settles at 2 × **A's settlement price** (its last price), not at B's own last exchange price.
+- **Formulas use settlement prices, not trading prices:** in Round 1, B settles at 2 × **A's settlement price** (its last price), not at B's own last exchange price.
 
-In the demo, **B settles at exactly 2 × A**.
+In Round 1, **B settles at exactly 2 × A**.
 
 **Baskets** (a product with a formula, e.g. `C = A + B`):
 - Its **trading** price can differ from its formula value. Only settlement uses the formula.
@@ -268,15 +268,15 @@ for p, series in prices.items():
     print(f"{p}: {st.pstdev(returns):.4%} per update")
 ```
 
-**Submissions can't read files at runtime.** Do the analysis offline, and put the numbers you estimate into your `Dealer`'s constructor defaults.
+**Your bot can't read files while it runs.** Do the analysis offline, and put the numbers you estimate into your `Dealer`'s constructor defaults.
 
 ---
 
-## 4. Submission requirements
+## 4. Rules for your code
 
-| Requirement | Detail |
+| Rule | Detail |
 | --- | --- |
-| **File** | One Python file named `<team_name>_<round_name>.py`, e.g. `myteam_round2.py` (see the challenge document), containing a class named **`Dealer`** |
+| **File** | One Python file, e.g. `myteam_round2.py`, containing a class named **`Dealer`** |
 | **Python** | 3.11 (the organiser's image). Don't rely on features newer than 3.11 |
 | **Allowed imports** | Python standard library, `numpy` 2.3.5, `rfq.sdk`. Nothing else, and no installs. **Need another module?** Ask the organisers. If approved, it's added to the environment for every team and announced; don't import it until then |
 | **No I/O** | Don't open files, sockets, threads or subprocesses. Pre-flight rejects file access it can see, and your bot runs in an empty folder, so relative paths fail. **File access of any kind is forbidden and is checked by the organisers.** Put data-derived numbers in your code |
@@ -309,7 +309,7 @@ interval 1 (5 s)                       interval 2 (5 s)                   final 
 ```
 
 1. **Interval starts.**
-   - A `market` message gives every dealer the current exchange prices, this interval's RFQs (the number grows in later rounds) and the deadline `closes_at`.
+   - A `market` message gives every dealer the current exchange prices, this interval's RFQs (3 in the Round 1 and 2 demos, 20 in Round 3) and the deadline `closes_at`.
    - Your `quote()` and `hedge()` are called.
 2. **During the interval, prices move 10 times** (every 0.5 s), exactly like the rows of `data.csv`. After each move, `quote()` and `hedge()` are called again with the new prices.
    - Your **latest** quote for each RFQ is the one that counts.
@@ -329,7 +329,7 @@ interval 1 (5 s)                       interval 2 (5 s)                   final 
    - **Settlement:** penalties are checked once more, and every position is valued at its **settlement price**, computed from the last update using `settlement_rules.csv`. Then the session ends.
 
 **⚠ Every customer trade, including those in the final interval, carries one price move of risk.** Matching happens at the old price, but you only learn of your fill after prices have moved once more, so your hedge executes at the new price. One move is typically far bigger than a markup:
-- In the demo, A moves about ±0.34 and B about ±0.68 per update.
+- In this round's data, A moves about ±0.32 per update, B ±0.20, C ±0.64, D ±0.40 and E ±0.74.
 - A markup is typically 0.05–0.20.
 - So a single customer trade, hedged at once, can easily lose money.
 
@@ -337,12 +337,17 @@ This is deliberate. Price it into your quotes and sizes, measuring the typical m
 
 ### Products
 
-Each round publishes its own product specifications. The demo uses:
+Round 2 uses:
 
-| Product | Settles at (`r2_settlement_rules.csv`) | Limits (long / short) | Penalty per unit over | Fee per unit |
-| --- | --- | --- | --- | --- |
-| A | `LAST_PRICE` | 50 / 50 | 1.00 | 0.01 |
-| B | `2*A` | 25 / 25 | 2.00 | 0.02 |
+| Product | Settles at (`r2_settlement_rules.csv`) | End-of-session limit | During-session limit | Penalty per unit over | Fee per unit |
+| --- | --- | --- | --- | --- | --- |
+| A | `LAST_PRICE` | 50 | 100 | 1.00 | 0.01 |
+| B | `LAST_PRICE` | 50 | 100 | 0.50 | 0.01 |
+| C | `2*A` | 25 | 50 | 2.00 | 0.02 |
+| D | `2*B` | 25 | 50 | 1.00 | 0.02 |
+| E | `C + D` | 20 | 40 | 3.00 | 0.03 |
+
+Limits are the same for long and short positions. `max_long` / `max_short` apply at settlement; `interval_max_long` / `interval_max_short` apply during the session.
 
 Limits, fees, tick and lot sizes are always available live in `market["products"]`, so read them from there instead of hard-coding them.
 
@@ -566,7 +571,7 @@ The customer's acceptable price distance is never shown.
 - **Quotes that are each safe can breach together.** All your RFQs in an interval can fill at the same match. Example: holding +20 B with a limit of 25, quoting on two customer SELLs of 4 B each looks safe one at a time (+24), but both can fill, giving +28: a breach of 3.
 - **Penalty:** every unit beyond a limit costs `breach_penalty_per_unit` at each **check**.
   - By default, checks happen at every interval boundary (before matching) and at settlement. The organiser may choose settlement only.
-  - Example: B's limit is 25 and the penalty is 2.00. Holding +30 B at a check costs 5 × 2.00 = 10.00, and again at every later check until you reduce it.
+  - Example, with Round 1's numbers: B's limit is 25 and the penalty is 2.00. Holding +30 B at a check costs 5 × 2.00 = 10.00, and again at every later check until you reduce it.
 - **Depending on the round's rules,** a quote that would push you past a limit may instead be ignored at matching. Each round's specifications say which applies.
 
 ### Rejection codes
@@ -604,7 +609,7 @@ final PnL = cash + Σ (position × settlement price × multiplier) − starting 
 - **Customer trades:** at your quoted price.
 - **Exchange trades:** at the exchange price, plus the fee, which comes out of cash.
 - **Penalties:** come straight out of cash.
-- **Settlement prices:** follow `settlement_rules.csv`. With the demo rules:
+- **Settlement prices:** follow `settlement_rules.csv`. With Round 1's rules, for example:
   - A settles at its last price, and B at exactly 2 × A's settlement price, not at B's own last exchange price.
   - `results.json` `"prices"` are these **settlement** prices.
 
@@ -624,7 +629,7 @@ The results table also shows customer orders won, notional traded, fees and pena
 | Round 2 | 200 |
 | Round 3 | 600 |
 
-Deadlines are announced by the organisers. **Competition points** come from three rankings in each round:
+**Points** come from three rankings in each round:
 
 | Ranking | Who is ranked | Points |
 | --- | --- | --- |
@@ -632,13 +637,13 @@ Deadlines are announced by the organisers. **Competition points** come from thre
 | **Customer volume** | the same teams, if they have at least one customer trade, by customer notional (Σ quantity × price × multiplier) summed over the round's sessions | `((N − r) / N)² × P / 2` |
 | **Customer orders** | the same teams as customer volume, by the number of customer RFQs filled, summed over the round's sessions | `((N − r) / N)² × P / 2` |
 
-- `N` is the number of teams that submitted in the round. `r` is the number of teams ranked above you: 0 for 1st place, 1 for 2nd.
+- `N` is the number of teams in the round. `r` is the number of teams ranked above you: 0 for 1st place, 1 for 2nd.
 - A team with zero or negative average PnL gets no points from any ranking in that round.
 - Volume and orders count only trades with customers. Exchange trades (hedges) don't count.
 - **Ties:** tied teams share the points of the places they occupy equally.
 - The best possible score in a round is 2 × P: first in all three rankings.
 
-See §10 of the problem statement (`PS_Rounds_1-3/`) for the full rules and a worked example.
+See §5 of the [problem statement](../../PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.md) for the full rules and a worked example.
 
 ---
 
@@ -646,7 +651,7 @@ See §10 of the problem statement (`PS_Rounds_1-3/`) for the full rules and a wo
 
 | Information | You | Other dealers |
 | --- | --- | --- |
-| `data.csv`, `settlement_rules.csv` (before the event) | ✅ | ✅ the same |
+| `data.csv`, `settlement_rules.csv` (before the round) | ✅ | ✅ the same |
 | Exchange prices, RFQs, the deadline, each product's tick/lot/limits/fees | ✅ | ✅ the same |
 | Customers' hidden limits; the live session's future prices | ❌ | ❌ |
 | Your own quotes | ✅ | ❌ never, even after the interval |
@@ -715,12 +720,12 @@ See §10 of the problem statement (`PS_Rounds_1-3/`) for the full rules and a wo
 - To test your logic without the exchange, call your methods directly with hand-made dicts shaped like section 7.
 - You can also replay `data.csv` rows into your methods as fake `market["prices"]`.
 
-**Before you submit, check that:**
-- [ ] the file is named `<team_name>_<round_name>.py`, imports only the standard library, `numpy` and `rfq.sdk`, and reads no files
+**Final checklist:**
+- [ ] the file imports only the standard library, `numpy` and `rfq.sdk`, and reads no files
 - [ ] `Dealer()` works with no arguments, with your data-derived numbers as defaults
 - [ ] the result holds up with several `--seed` and `--start-row` values, not just the default
 - [ ] no method can raise, including on empty `orders` or zero positions
-- [ ] every call stays fast as the number of products and RFQs grows (later rounds have hundreds of products)
+- [ ] every call stays fast as the number of products and RFQs grows (Round 3 sends 20 RFQs per interval)
 - [ ] quotes use `round_quote`, and quantities use `round_lot`
 - [ ] you never hard-code limits or fees; read them from `market["products"]`
 - [ ] in the final window (`market["closing"]`), your positions end where you intend, given the settlement rules
@@ -745,11 +750,11 @@ Fill `side` is **your** side.
 
 **Will the live prices follow `data.csv`?** No. Same model, different random path. Use the file to learn behaviour, not to predict prices.
 
-**Can I read `data.csv` from my bot?** No: submissions can't read files. Put the numbers you estimate into your code.
+**Can I read `data.csv` from my bot?** No. Your bot can't read files while it runs. Put the numbers you estimate into your code.
 
 **Can I name an attribute `self.hedge`?** No: it replaces your `hedge()` method. Use something like `self.hedging`.
 
-**Can I know the round's deadline?** Yes: `market["closes_at"] - time.time()`.
+**Can I see how long is left to quote?** Yes: `market["closes_at"] - time.time()`.
 
 **Do I have to hedge?** No. Holding positions is allowed. They just carry price risk, limit penalties and settlement exposure.
 
@@ -788,6 +793,4 @@ Fill `side` is **your** side.
 | **Mean reversion** | A tendency for a gap or price to drift back toward a typical level |
 | **Adverse selection** | Winning mostly the trades you'd rather not have, e.g. from customers who know the price is about to move |
 | **Lead–lag** | One product's moves tending to show up in another's slightly later |
-| **Market impact** | Your own trading moving the price against you (later rounds) |
-| **Order book** | A list of resting buy and sell orders at different prices; trading against it can move through several prices (later rounds) |
 | **Cash security** | An ordinary instrument such as a share; no options or other derivatives |

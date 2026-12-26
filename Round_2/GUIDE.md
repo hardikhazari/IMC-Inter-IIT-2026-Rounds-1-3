@@ -5,7 +5,7 @@ This guide covers:
 2. Round 2's assets and how they relate;
 3. what to exploit;
 4. market making, inventory management and hedging;
-5. the checks before you submit;
+5. checks to run on your bot;
 6. every file in `official_kit/`.
 
 The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), with P = 200. Numbers marked *measured* come from `r2_data.csv`.
@@ -105,9 +105,9 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), with P 
 
 ---
 
-## 5. Checks before you submit
+## 5. Checks to run on your bot
 
-1. The file is named `<team_code>_round2.py`, `Dealer()` works with no arguments, and it uses only allowed imports and no I/O.
+1. `Dealer()` works with no arguments, and it uses only allowed imports and no I/O.
 2. It returns plain numbers, rounded with `round_quote` / `round_lot`.
 3. It reads both limit tiers and the fees from `market["products"]`.
 4. Its positions at settlement are inside the **end** limits: check the final positions in the demo report.
@@ -122,7 +122,7 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), with P 
 | File | What it is | What's inside | How to use it |
 |---|---|---|---|
 | `README.md`, `PARTICIPANTS.md` | Setup and technical reference | As in Round 1, updated for two-tier limits | Read the two-tier limit sections |
-| `r2/r2_participant.py` | **Starter bot** | `Dealer` for A–E, `SETTLES_AS = {C: 2A, D: 2B, E: C + D}`, a `limit_pair()` helper that picks the binding limit (during-session or final) | Copy it to `<team_code>_round2.py` |
+| `r2/r2_participant.py` | **Starter bot** | `Dealer` for A–E, `SETTLES_AS = {C: 2A, D: 2B, E: C + D}`, a `limit_pair()` helper that picks the binding limit (during-session or final) | Copy it to `myteam_round2.py` |
 | `r2/r2_demo.py` | **Simulator** with Round 2 defaults | Pre-flight check, then a real-time session, then a report | `python r2/r2_demo.py --bot mybot.py` (same options as Round 1) |
 | `r2/r2_exchange.py` | Round 2 exchange | End limits, the 2× during-session multiple, penalties, fees | Read the specs |
 | `r2/r2_data.csv` | Price history | `time_s, round, price_version, A, B, C, D, E`, 1,201 rows | Volatilities, the four gaps, half-lives |
@@ -139,4 +139,4 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), with P 
 3. Write fair values, exposures and limit checks.
 4. Write quoting, then hedging, then the close.
 5. Run the demo with several seeds and start rows.
-6. Run the pre-flight check, then submit.
+6. Run the pre-flight check one last time.

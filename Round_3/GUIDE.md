@@ -5,7 +5,7 @@ This guide covers:
 2. Round 3's assets and how they relate;
 3. what to exploit, informed customers above all;
 4. market making, inventory management and hedging;
-5. the checks before you submit;
+5. checks to run on your bot;
 6. every file in `official_kit/`.
 
 The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), but **P = 600**, three times Round 1 or Round 2. Numbers marked *measured* come from `r3_data.csv` and `r3_rfqs.csv`.
@@ -17,7 +17,7 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), but **P
 - **Fewer products:** two independent bases and one basket.
 - **Named customers.** Every RFQ carries a `customer_id` from a fixed roster of 12, the same in the history and in every live session.
 - **20 RFQs per interval:** *measured* about a third each on A, B and C, with quantities 2, 4 or 10.
-- **Some customers are informed.** After an informed customer asks, the price tends to move in their direction over the following intervals, **whether or not anyone fills their RFQ**. The PS calls these "information-driven customers, who trade when they know something you don't".
+- **Some customers are informed.** After an informed customer asks, the price tends to move in their direction over the following intervals, **whether or not anyone fills their RFQ**.
 - **An RFQ history,** `r3_rfqs.csv` (6,000 RFQs over 300 intervals), in step with `r3_data.csv`.
 - **Two-tier limits,** as in Round 2.
 
@@ -95,9 +95,9 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), but **P
 
 ---
 
-## 5. Checks before you submit
+## 5. Checks to run on your bot
 
-1. The file is named `<team_code>_round3.py`, `Dealer()` works with no arguments, it uses only allowed imports and no I/O, and it returns plain numbers.
+1. `Dealer()` works with no arguments, it uses only allowed imports and no I/O, and it returns plain numbers.
 2. The informed customers are verified on both halves of the history.
 3. Behaviour stays sensible if a customer you think is informed is not: positions are capped.
 4. Every call stays fast with 20 RFQs per interval.
@@ -111,7 +111,7 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), but **P
 | File | What it is | What's inside | How to use it |
 |---|---|---|---|
 | `README.md`, `PARTICIPANTS.md` | Setup and technical reference | Updated for customer IDs and the RFQ history | Read the customer and RFQ-history sections |
-| `r3/r3_participant.py` | **Starter bot** | `Dealer` for A–C, `SETTLES_AS = {"C": {"A": 1, "B": 1}}`, an empty `CUSTOMER_EDGE` table, limit helpers | Copy it to `<team_code>_round3.py`, fill in `CUSTOMER_EDGE`, then build drift logic |
+| `r3/r3_participant.py` | **Starter bot** | `Dealer` for A–C, `SETTLES_AS = {"C": {"A": 1, "B": 1}}`, an empty `CUSTOMER_EDGE` table, limit helpers | Copy it to `myteam_round3.py`, fill in `CUSTOMER_EDGE`, then build drift logic |
 | `r3/r3_demo.py` | **Simulator** with Round 3 defaults | Pre-flight check, then a real-time session that **replays the history's RFQs, customer IDs included,** alongside its prices | `python r3/r3_demo.py --bot mybot.py --start-row N --seed S` |
 | `r3/r3_exchange.py` | Round 3 exchange | Specs (both limit tiers, penalties, fees); replays `r3_data.csv` and `r3_rfqs.csv`, with hidden limits 0.05–0.25 drawn at random | Read the specs and the RFQ alignment |
 | `r3/r3_data.csv` | Price history | `time_s, round, price_version, A, B, C`, 3,001 rows (300 intervals) | Volatility, the C gap, price moves after RFQs |
@@ -127,4 +127,4 @@ The game, API and scoring are as in Round 1 (`../Round_1/GUIDE.md` §1), but **P
 2. Write the drift model: size, lifetime, product mapping.
 3. Add drift-adjusted fair values and quotes, then target-exposure hedging, then the close.
 4. Run the demo on stretches you didn't fit on.
-5. Run the pre-flight check, then submit.
+5. Run the pre-flight check one last time.

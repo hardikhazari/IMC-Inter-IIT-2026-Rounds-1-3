@@ -4,12 +4,12 @@ Everything you need to build and test a dealer bot locally.
 
 | Read | For |
 | --- | --- |
-| **[Problem statement](../../PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.md)** | the challenge, round dates, round format, submission format, scoring |
+| **[Problem statement](../../PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.md)** | the challenge, the three rounds and the scoring |
 | **[PARTICIPANTS.md](PARTICIPANTS.md)** | the technical guide: how sessions run, your bot's interface, data formats, rules |
 
 ## Quick start
 
-You need Python 3.11 or later. Submissions run on Python 3.11.
+You need Python 3.11 or later. The organisers run bots on 3.11.
 
 ```bash
 python3 -m venv .venv
@@ -26,7 +26,7 @@ python demo/run_demo.py --bot myteam_round1.py  # check it, then run a full demo
 python demo/run_demo.py --bot myteam_round1.py --check-only             # pre-flight check only, a few seconds
 python demo/run_demo.py --bot myteam_round1.py --data demo/demo_data_holdout.csv  # test on data you didn't tune on
 python demo/run_demo.py --bot myteam_round1.py --seed 7 --start-row 600 # other RFQs and another stretch of prices
-python demo/run_demo.py --bot myteam_round1.py --rfqs 100               # the RFQ load of later rounds
+python demo/run_demo.py --bot myteam_round1.py --rfqs 20                # Round 3's RFQ load
 python demo/run_demo.py --help                                          # every option
 ```
 
@@ -44,7 +44,7 @@ The demo replays the same data every run, so a result on rows you tuned on is in
 | `examples/dealer.py` | baseline opponent used by the simulator |
 | `rfq/sdk.py` | helpers you may import: `round_quote`, `round_lot` |
 | `rfq/` (everything else) | runner and local exchange used by the simulator; your bot doesn't import these |
-| `requirements.txt`, `environment.json` | the pinned packages and the submission contract (limits, allowed imports) |
+| `requirements.txt`, `environment.json` | the pinned packages and the limits and allowed imports |
 
 **Messages you may see:**
 
@@ -55,4 +55,4 @@ The demo replays the same data every run, so a result on rows you tuned on is in
 | `BOT STOPPED:` | your bot raised, exited, or took longer than 1 s; its traceback follows |
 | `SESSION PROBLEM:` | a connection or login problem, e.g. a wrong port or token, or the session already ended |
 
-Need a Python module that isn't in the environment? Ask the organisers (see the challenge document).
+Need a Python module that isn't in the environment? Ask the organisers.

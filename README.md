@@ -1,49 +1,72 @@
-# IMC Autonomous Dealer Bot: Rounds 1–3
+# Autonomous Dealer Bot: Rounds 1–3
 
-An introduction to market making for club members: write a bot that prices customer requests, manages inventory and hedges. It is adapted from Rounds 1–3 of the IMC challenge at the Inter IIT Tech Meet 15.0 ("Autonomous Dealer Bot: Strategize on market microstructure").
+Build a bot that runs its own trading desk. Customers ask for prices, your bot quotes them, and it has to manage whatever it ends up holding. It's a hands-on way to learn market making, and you don't need any trading experience to start.
 
-| Round | Products | New idea | Points (P) |
+There are three rounds, and each one builds on the last:
+
+| Round | Products | What you'll learn | Points |
 |---|---|---|---|
-| 1 | A, B = 2A | Fair value, inventory, hedging | 200 |
-| 2 | A–E, with a basket | Netting two risks, two-tier limits | 200 |
-| 3 | A, B, C = A + B | Informed customers | 600 |
+| 1 | A, and B = 2A | Fair value, inventory and hedging | 200 |
+| 2 | A to E, including a basket | Handling two risks at once, with two sets of limits | 200 |
+| 3 | A, B, and C = A + B | Spotting customers who know more than you do | 600 |
 
-The rules are in `PS_Rounds_1-3/`. The original nine-round problem statement is not included here.
+## Where to start
 
-## Contents
+1. Read the [problem statement](PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.md) ([PDF](PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.pdf)). It covers the game, the three rounds and the scoring.
+2. Read the [Round 1 guide](Round_1/GUIDE.md). It explains the products, what to look for and what each file does.
+3. Run the demo below to watch the starter bot trade.
+4. When you're ready to improve it, open the [Round 1 hints](Round_1/HINTS.md).
 
-| Path | What it is |
-|---|---|
-| `PS_Rounds_1-3/PROBLEM_STATEMENT_Rounds_1-3.md` / `.pdf` | **The rules for this edition.** §13 lists the changes from the original |
-| `Round_1/GUIDE.md` | **Start here.** The problem in one page; assets A and B (B settles at 2 × A) and their relationship; what to exploit; market making, inventory and hedging; checks; every kit file explained |
-| `Round_1/HINTS.md` | Where to point your work from day one: inventory, zero exposure, efficient hedging, buying RFQs for points, adapting to the opponent pool |
-| `Round_1/official_kit/` | Official Round 1 kit: `rfq/` engine, `demo/` simulator, data, holdout data, rules, starter bot, `examples/`, `PARTICIPANTS.md` |
-| `Round_2/GUIDE.md` | Round 2: assets A–E (C = 2A, D = 2B, E = C + D), two-tier limits, basket arbitrage, kit files |
-| `Round_2/HINTS.md` | Where to point your work from day one: the same direction across A–E and two-tier limits |
-| `Round_2/official_kit/` | Official Round 2 kit (`r2/`, shared `kit/` simulator) |
-| `Round_3/GUIDE.md` | Round 3: assets A–C (C = A + B), named and **informed customers**, the RFQ history, kit files |
-| `Round_3/HINTS.md` | Where to point your work from day one: adds informed customers: which RFQs are cheap, drift positions, protecting the average |
-| `Round_3/official_kit/` | Official Round 3 kit (`r3/` with `r3_rfqs.csv`) |
+Rounds 2 and 3 work the same way: guide first, then hints.
 
-The kits' code and data are unchanged from the competition material. Their `README.md` and `PARTICIPANTS.md` were edited to match this edition's rounds and scoring.
+## Run the demo
 
-## Credits
+You need Python 3.11 or later.
 
-The problem, kits and data come from IMC and the Inter IIT Tech Meet 15.0. The Rounds 1–3 version, guides and hints were prepared by [Raj-Karmhe](https://github.com/Raj-Karmhe).
+**Windows (PowerShell):**
 
-## Quick start
+```powershell
+cd Round_1/official_kit
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python demo/run_demo.py
+```
 
-Each kit runs on its own. You need Python 3.11 or later.
+**macOS or Linux:**
 
 ```bash
 cd Round_1/official_kit
-python -m venv .venv
-.venv\Scripts\activate                      # macOS/Linux: source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-python demo/run_demo.py --bot demo/demo_participant.py        # Round 1
-
-cd ../../Round_2/official_kit && python r2/r2_demo.py                       # Round 2 (same venv works)
-cd ../../Round_3/official_kit && python r3/r3_demo.py                       # Round 3
+python demo/run_demo.py
 ```
 
-On Windows, set `PYTHONUTF8=1` if the console shows encoding errors.
+This plays the starter bot against two example dealers for about a minute, then shows how it did. Don't worry if it loses money in Round 1: it's a simple baseline, and beating it is your first goal.
+
+To test your own bot, add `--bot myteam_round1.py`.
+
+The same environment works for the other rounds:
+
+```bash
+cd ../../Round_2/official_kit
+python r2/r2_demo.py
+
+cd ../../Round_3/official_kit
+python r3/r3_demo.py
+```
+
+If the Windows console shows encoding errors, run `$env:PYTHONUTF8=1` first.
+
+## What's inside
+
+| Folder | Contents |
+|---|---|
+| `PS_Rounds_1-3/` | The problem statement |
+| `Round_1/`, `Round_2/`, `Round_3/` | A `GUIDE.md` and a `HINTS.md` for each round |
+| `Round_*/official_kit/` | The starter bot, simulator, data and technical reference (`PARTICIPANTS.md`) |
+
+## Credits
+
+The problem, kits and data come from IMC and the Inter IIT Tech Meet 15.0. The code and data in the kits are unchanged; the documents were adapted for these three rounds. The guides and hints were prepared by [Raj-Karmhe](https://github.com/Raj-Karmhe).

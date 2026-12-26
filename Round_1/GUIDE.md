@@ -1,11 +1,11 @@
 # Round 1 guide (Beginner): Twins A and B
 
-Read this before opening any code. It covers:
+Read this before you open any code. It covers:
 1. the problem in one page;
 2. Round 1's assets and how they relate;
 3. what to exploit;
 4. market making, inventory management and hedging;
-5. the checks before you submit;
+5. checks to run on your bot;
 6. every file in `official_kit/`: what it is and how to use it.
 
 Sources: the Rounds 1–3 problem statement (`../PS_Rounds_1-3/`) and the official Round 1 kit (`official_kit/`). Numbers marked *measured* come from `demo_data.csv`. They describe the released history, not the live sessions.
@@ -95,14 +95,14 @@ Only teams with a **positive average PnL** score at all, and exchange trades nev
 
 ---
 
-## 5. Checks before you submit
+## 5. Checks to run on your bot
 
-1. The file is named `<team_code>_round1.py`, holds a class `Dealer`, and `Dealer()` works with no arguments.
+1. The file holds a class `Dealer`, and `Dealer()` works with no arguments.
 2. It imports only the standard library, numpy and `rfq.sdk`, and does no file, network, thread or process I/O.
 3. It returns plain Python numbers, with prices through `round_quote` and quantities through `round_lot`.
 4. It reads limits and fees from `market["products"]`, not hard-coded.
 5. Every call takes well under 1 s.
-6. `python demo/run_demo.py --bot <file>` passes the pre-flight check and ends with "✓ Your bot connected, quoted, traded, and stayed up for the whole session."
+6. `python demo/run_demo.py --bot <file>` passes the pre-flight check and ends with "✓ Your bot connected, quoted, traded, stayed up for the whole session, and made money."
 7. **Out of sample:**
    - several `--seed` and `--start-row` values;
    - a final test on `demo_data_holdout.csv`: `--data demo/demo_data_holdout.csv`.
@@ -116,7 +116,7 @@ Only teams with a **positive average PnL** score at all, and exchange trades nev
 |---|---|---|---|
 | `README.md` | Setup | venv, install, the first demo command | Read first |
 | `PARTICIPANTS.md` | **Technical reference** | Session timeline, exact call order, the fields of `orders`, `market`, `portfolio`, fills and results, exchange rules, rejection codes, output files, FAQ | Read §1–5 before coding |
-| `demo/demo_participant.py` | **Starter bot** | A working `Dealer` with `quote()` and `hedge()`, settlement-aware fair value and limit helpers, with marked places for your logic | Copy it to `<team_code>_round1.py` and build on it |
+| `demo/demo_participant.py` | **Starter bot** | A working `Dealer` with `quote()` and `hedge()`, settlement-aware fair value and limit helpers, with marked places for your logic | Copy it to `myteam_round1.py` and build on it |
 | `demo/run_demo.py` | **Simulator** | Pre-flight check, then a real-time session against example dealers, then a report of your PnL, trades, fees, penalties and rejections | `python demo/run_demo.py --bot mybot.py`; options include `--seed`, `--start-row`, `--intervals`, `--rfqs`, `--data`, `--rules`, `--params`, `--check-only` |
 | `demo/demo_exchange.py` | Demo exchange | Product specs for A and B (limits, penalties, fees); replays a price CSV and settles with the rules CSV | Read the specs |
 | `demo/demo_data.csv` | Price history | `time_s, round, price_version, A, B`, 1,201 rows (120 intervals) | Measure volatility, the B − 2A gap and its decay |
@@ -139,4 +139,4 @@ Only teams with a **positive average PnL** score at all, and exchange trades nev
 3. Build on the starter: fair value → exposure → quotes → hedging → close.
 4. Run the demo with several seeds and start rows.
 5. Test on the holdout file.
-6. Run the pre-flight check, then submit.
+6. Run the pre-flight check one last time.
